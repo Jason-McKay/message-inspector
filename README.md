@@ -83,11 +83,12 @@ Needs **JDK 21** and **Docker** (for the broker and Redis).
 1. **Infrastructure** — start the shared dev stack (Artemis + Redis) from the sibling
    `infrastructure/` directory:
    ```powershell
-   cd ..\infrastructure; .\up.ps1; bash ./test-containers.sh
+   cd ..\infrastructure; .\up.ps1 -Messaging; bash ./test-containers.sh
    ```
    `up.ps1` loads the MySQL, Redis and Artemis passwords from the local secret store before
-   running `docker compose up -d` (plain `docker compose` in that folder refuses to start without
-   them). Artemis: JMS on `:61616`, console/Jolokia on `:8161`, user `admin`, password required
+   running `docker compose --profile messaging up -d` (plain `docker compose` in that folder
+   refuses to start without them). `-Messaging` is required since 2026-11-25: Redis and Artemis
+   are opt-in there, and a plain `up.ps1` starts MySQL only. Artemis: JMS on `:61616`, console/Jolokia on `:8161`, user `admin`, password required
    (since 2026-11-10). Redis on `:6379`, password required.
 
 2. **Backend** - load `REDIS_PASSWORD` and `ARTEMIS_PASSWORD` into the shell first. Without

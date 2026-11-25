@@ -43,11 +43,12 @@ For the **dev loop** (edit + `spring-boot:run` / `mvnw`), bring the shared infra
 from `../infrastructure` — it provides the broker + Redis the locally-run app talks to:
 
 ```powershell
-cd ..\infrastructure; .\up.ps1; bash ./test-containers.sh
+cd ..\infrastructure; .\up.ps1 -Messaging; bash ./test-containers.sh
 ```
 
-That brings up Artemis 2.31.2 (:61616 JMS, :8161 console/Jolokia), Redis (:6379), and
-MySQL (unused by this app). `up.ps1` loads the MySQL, Redis and Artemis passwords from the
+`-Messaging` is required since 2026-11-25: Redis and Artemis are opt-in there, and a plain
+`up.ps1` starts MySQL only. That brings up Artemis 2.31.2 (:61616 JMS, :8161 console/Jolokia),
+Redis (:6379), and MySQL (unused by this app). `up.ps1` loads the MySQL, Redis and Artemis passwords from the
 local secret store; plain `docker compose up -d` in that folder refuses to start without them. If
 `bash` resolves to WSL's (no Docker there), run `test-containers.sh` from Git Bash instead.
 

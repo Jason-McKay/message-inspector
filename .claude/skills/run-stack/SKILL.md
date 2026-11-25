@@ -14,11 +14,13 @@ From `../infrastructure` — **not** this repo's bare `compose.yaml` (no fixed p
 mapping, Artemis only):
 
 ```bash
-cd ../infrastructure && powershell -NoProfile -Command '& ./up.ps1; exit $LASTEXITCODE' && ./test-containers.sh
+cd ../infrastructure && powershell -NoProfile -Command '& ./up.ps1 -Messaging; exit $LASTEXITCODE' && ./test-containers.sh
 ```
 
 `up.ps1` loads the MySQL, Redis and Artemis passwords from the local secret store and runs
-`docker compose up -d`; plain `docker compose` in that folder refuses to start without them.
+`docker compose --profile messaging up -d`; plain `docker compose` in that folder refuses to start
+without them. `-Messaging` is required since 2026-11-25: Redis and Artemis are opt-in there, and a
+plain `up.ps1` starts MySQL only.
 Keep the single quotes (Git Bash expands `$` inside double quotes). Brings up Artemis 2.31.2
 (:61616 JMS, :8161 console/Jolokia, user `admin`, password required), Redis (:6379, password
 required), MySQL (unused here). Wait for `test-containers.sh` to pass before
