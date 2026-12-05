@@ -80,7 +80,7 @@ host/port is now property-driven (`spring.data.redis.*`); it was hardcoded to
 `RedisQueueRepositoryIntegrationTest` silently depend on a live localhost Redis.
 
 CI/CD (Phase 7): `.github/workflows/ci.yml` runs `./mvnw test` on push/PR;
-`.github/workflows/security.yml` runs the OWASP gate nightly + on demand (needs the
+`.github/workflows/security.yml` runs the OWASP gate weekly + on demand (needs the
 `NVD_API_KEY` repo secret).
 
 `http/message-inspector.http` is a runnable end-to-end scenario for the whole API — logs

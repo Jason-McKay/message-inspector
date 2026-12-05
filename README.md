@@ -219,7 +219,7 @@ the unit suite** — a green `test` run says nothing about broker compatibility,
 client/broker version changes are verified with a documented manual pass (see `CLAUDE.md`).
 
 **CI:** `./mvnw test` runs on every push/PR via
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml); the OWASP gate runs nightly and
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml); the OWASP gate runs weekly and
 on demand via [`.github/workflows/security.yml`](.github/workflows/security.yml)
 ([ADR 0007](docs/adr/0007-ci-cd-pipeline.md)).
 
@@ -229,7 +229,7 @@ on demand via [`.github/workflows/security.yml`](.github/workflows/security.yml)
   ([ADR 0005](docs/adr/0005-jwt-bearer-over-cookie-session.md)).
 - **CVEs:** an OWASP Dependency-Check pass took the project from **133 → 12** unique CVEs
   (−91%), **5 → 0** criticals. It is a real build gate (`failBuildOnCVSS=7`) that runs
-  locally on demand and **nightly in CI**
+  locally on demand and **weekly in CI**
   ([ADR 0006](docs/adr/0006-dependency-maintenance-workflow.md),
   [ADR 0007](docs/adr/0007-ci-cd-pipeline.md)).
 
