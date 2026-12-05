@@ -80,6 +80,8 @@
               off outside the dev profile (SpringdocExposureTest), so the
               not-reachable assumption still holds for the new bundle. These entries
               name specific findings; a new CVE id is not covered until it is triaged.
+              CVE-2026-144292 (2026-12-05) is that case: it has its own entry below,
+              with an expiry, and is not added to this list.
     Added:    2026-10-30, CVE-2026-116802 (low), -116803 (high), -116804 (critical),
               found by the first full scan on the Boot 4.1.2 classpath. All three are
               in the DOMPurify 3.4.16 that swagger-ui 5.34.0 bundles; the fix is
@@ -108,6 +110,63 @@
     <vulnerabilityName>CVE-2026-116802</vulnerabilityName>
     <vulnerabilityName>CVE-2026-116803</vulnerabilityName>
     <vulnerabilityName>CVE-2026-116804</vulnerabilityName>
+  </suppress>
+
+  <!--
+    DOMPurify 3.4.x bundled in swagger-ui: CVE-2026-144292.
+    Decision: NOT REACHABLE, and no fixed bundle exists yet, so NO FIX + ACCEPTED
+              until the date on this entry.
+    Reason:   Published 2026-12-03, fixed in DOMPurify 3.5.0. With SAFE_FOR_TEMPLATES
+              enabled, sanitize() can return markup whose split braces rejoin into a
+              template expression when nested forms are reparsed. A template engine
+              that then compiles that DOM runs the expression.
+              The 2026-12-05 scheduled scan (run 47536396320, commit 2fabd29, no
+              dependency change) failed the CVSS >= 7 gate on this id alone, printed
+              as CVE-2026-144292(10.0), for pkg:javascript/DOMPurify@3.4.16 in
+              swagger-ui-bundle.js and swagger-ui-es-bundle.js inside
+              swagger-ui-5.34.0.jar. The report records a RetireJS finding with
+              unscored severity "high"; dependency-check scores an unscored high at
+              10.0. NVD publishes the CNA CVSS 4.0 score of 7.6 and no CVSS 2/3 base
+              score, which is also above the gate.
+              The shipped swagger-ui 5.34.0 bundle calls sanitize() once, from the
+              markdown renderer, with ADD_ATTR ["target"], FORBID_TAGS ["style",
+              "form"], ALLOW_DATA_ATTR and FORBID_ATTR. SAFE_FOR_TEMPLATES is left
+              off (the string occurs only inside DOMPurify's own option parser,
+              defaulting to false). That call also forbids form, which the bypass
+              needs, and the result is markdown HTML rather than input to a template
+              compiler. Swagger UI remains dev-profile only, as in the block above.
+              Maven Central's newest springdoc is 3.2.1 (2026-11-20). It pins
+              swagger-ui 5.35.1 and is built on Boot 4.2, while this app is on Boot
+              4.1.2. The newest swagger-ui webjar is 5.36.0 (2026-11-23). Both
+              5.35.1 and 5.36.0 set DOMPurify.version="3.4.17". Nothing released
+              bundles 3.5.0.
+              CVE-2026-140391 is the same package in the same scan, RetireJS
+              unscored severity "medium" (below the gate). It is left unsuppressed.
+    Scope:    pkg:javascript/DOMPurify at 3.4.x, this CVE only. The suppression
+              schema takes one of filePath or packageUrl; the package URL names the
+              DOMPurify copy, which is narrower than every file in the swagger-ui
+              jar. 3.5 and later fall outside the regex.
+    Expires:  2027-01-05. Drop this entry once a springdoc/swagger-ui release
+              bundles DOMPurify >= 3.5.0. After this date the gate fails on its own
+              if the finding is still present.
+    Recorded: 2026-12-05, from run 47536396320.
+  -->
+  <suppress until="2027-01-05Z">
+    <notes><![CDATA[
+      CVE-2026-144292, DOMPurify before 3.5.0, bundled in the swagger-ui webjar
+      (springdoc 3.2.0 -> swagger-ui 5.34.0 -> DOMPurify 3.4.16). NOT REACHABLE:
+      the bypass needs sanitize() with SAFE_FOR_TEMPLATES and a template engine
+      compiling the reparsed output. swagger-ui's markdown sanitizer does not set
+      SAFE_FOR_TEMPLATES; it passes ADD_ATTR ["target"], FORBID_TAGS ["style","form"],
+      ALLOW_DATA_ATTR and FORBID_ATTR, and renders markdown HTML. Swagger UI is
+      dev-profile only. NO FIX yet: springdoc 3.2.1 (newest, 2026-11-20) pins
+      swagger-ui 5.35.1, and swagger-ui 5.36.0 (newest webjar, 2026-11-23) still
+      bundles DOMPurify 3.4.17. Scoped to pkg:javascript/DOMPurify@3.4.* and this
+      CVE only. Expires 2027-01-05. Scan: actions/runs/47536396320, RetireJS
+      unscored severity high, printed as 10.0.
+    ]]></notes>
+    <packageUrl regex="true">^pkg:javascript/DOMPurify@3\.4\.\d+$</packageUrl>
+    <vulnerabilityName>CVE-2026-144292</vulnerabilityName>
   </suppress>
 
   <!--
