@@ -2,7 +2,7 @@
 
 # ---- build stage -------------------------------------------------------------
 # Pinned to the same Java 21 / Maven 3.9 line the wrapper uses (.mvn/wrapper).
-FROM maven:3.9.16-eclipse-temurin-21 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 WORKDIR /build
 
 # Resolve dependencies first so this layer is cached unless pom.xml changes.
