@@ -32,7 +32,9 @@
         Putting 4.1.136 back would downgrade it.
       - log4j-api           -> NOT APPLICABLE (below).
       - swagger-ui/DOMPurify -> NOT REACHABLE in prod (below).
-      - jackson-databind    -> NO FIX + ACCEPTED, below the gate (below).
+      - jackson-databind    -> FIXED, suppression removed 2026-12-24:
+        Boot 4.1.2 manages jackson-databind 2.21.7 (Jackson 3 databind 3.1.7).
+        CVE-2026-54515 is fixed in 2.21.5 and 3.1.4.
     ===========================================================================
   -->
 
@@ -81,7 +83,7 @@
               not-reachable assumption still holds for the new bundle. These entries
               name specific findings; a new CVE id is not covered until it is triaged.
               CVE-2026-144292 (2026-12-05) is that case: it has its own entry below,
-              with an expiry, and is not added to this list.
+              with an expiry, and is not added to this list. Re-checked 2026-12-24.
     Added:    2026-10-30, CVE-2026-116802 (low), -116803 (high), -116804 (critical),
               found by the first full scan on the Boot 4.1.2 classpath. All three are
               in the DOMPurify 3.4.16 that swagger-ui 5.34.0 bundles; the fix is
@@ -146,12 +148,21 @@
               schema takes one of filePath or packageUrl; the package URL names the
               DOMPurify copy, which is narrower than every file in the swagger-ui
               jar. 3.5 and later fall outside the regex.
-    Expires:  2027-01-05. Drop this entry once a springdoc/swagger-ui release
+    Expires:  2027-03-24. Drop this entry once a springdoc/swagger-ui release
               bundles DOMPurify >= 3.5.0. After this date the gate fails on its own
               if the finding is still present.
     Recorded: 2026-12-05, from run 47536396320.
+    Re-checked: 2026-12-24. swagger-ui merged DOMPurify 3.5.0 on master
+              (PR #11171, 2026-12-17), but no swagger-ui release after 5.36.0
+              (2026-11-23) exists, and Maven Central's newest swagger-ui webjar
+              is still 5.36.0. springdoc 3.2.0 (this app, Boot 4.1.2) ships
+              swagger-ui 5.34.0 / DOMPurify 3.4.16. springdoc 3.2.1 and 3.3.1
+              are the Boot 4.2 line and still pin swagger-ui 5.35.1 / 5.36.0,
+              both on DOMPurify 3.4.17. Boot 4.1.4 does not change the springdoc
+              or swagger-ui versions. No released upgrade removes this finding,
+              so the suppression stays, with a fresh 90-day review date.
   -->
-  <suppress until="2027-01-05Z">
+  <suppress until="2027-03-24Z">
     <notes><![CDATA[
       CVE-2026-144292, DOMPurify before 3.5.0, bundled in the swagger-ui webjar
       (springdoc 3.2.0 -> swagger-ui 5.34.0 -> DOMPurify 3.4.16). NOT REACHABLE:
@@ -159,32 +170,16 @@
       compiling the reparsed output. swagger-ui's markdown sanitizer does not set
       SAFE_FOR_TEMPLATES; it passes ADD_ATTR ["target"], FORBID_TAGS ["style","form"],
       ALLOW_DATA_ATTR and FORBID_ATTR, and renders markdown HTML. Swagger UI is
-      dev-profile only. NO FIX yet: springdoc 3.2.1 (newest, 2026-11-20) pins
-      swagger-ui 5.35.1, and swagger-ui 5.36.0 (newest webjar, 2026-11-23) still
-      bundles DOMPurify 3.4.17. Scoped to pkg:javascript/DOMPurify@3.4.* and this
-      CVE only. Expires 2027-01-05. Scan: actions/runs/47536396320, RetireJS
-      unscored severity high, printed as 10.0.
+      dev-profile only. NO FIX yet (re-checked 2026-12-24): swagger-ui master
+      depends on DOMPurify ^3.5.0, but the newest release and webjar are still
+      5.36.0 (2026-11-23) with DOMPurify 3.4.17. springdoc 3.2.1 / 3.3.1 target
+      Boot 4.2 and still ship swagger-ui 5.35.1 / 5.36.0. Scoped to
+      pkg:javascript/DOMPurify@3.4.* and this CVE only. Expires 2027-03-24.
+      Scan: actions/runs/47536396320, RetireJS unscored severity high, printed
+      as 10.0.
     ]]></notes>
     <packageUrl regex="true">^pkg:javascript/DOMPurify@3\.4\.\d+$</packageUrl>
     <vulnerabilityName>CVE-2026-144292</vulnerabilityName>
-  </suppress>
-
-  <!--
-    jackson-databind 2.x: CVE-2026-54515 (MEDIUM 5.3).
-    Decision: NO FIX + ACCEPTED, scoped to the Jackson 2 artifact.
-    Reason:   Boot 4.1.2's HTTP stack uses Jackson 3 (tools.jackson.core:jackson-databind
-              3.1.7). Jackson 2 databind 2.21.7 is still on the classpath because
-              springdoc 3.2.0 pulls com.fasterxml.jackson.core:jackson-databind. The
-              original triage (2.21.4, Boot 3.5.16) found no patch. Score 5.3 is below
-              the CVSS >= 7 gate. The file match is limited to jackson-databind-2.* so
-              a finding against the Jackson 3 jar is not hidden by this entry.
-    Assumes:  no Jackson 2 patch addressing CVE-2026-54515 is adopted, and the
-              finding does not apply to Jackson 3. The <until> forces a review.
-    Reviewed: Jason McKay, 2026-07-24. Scope narrowed 2026-10-30 for the Boot 4 split.
-  -->
-  <suppress until="2027-01-24Z">
-    <filePath regex="true">.*[/\\]jackson-databind-2\..*\.jar</filePath>
-    <cve>CVE-2026-54515</cve>
   </suppress>
 
 </suppressions>

@@ -64,7 +64,10 @@ that is the same document the UI parsed before.
 
 Jackson 2 databind 2.21.7 remains on the classpath transitively via springdoc. The
 `CVE-2026-54515` suppression is now limited to `jackson-databind-2.*` so it cannot hide a
-finding on the Jackson 3 jar. The log4j and swagger-ui suppressions were re-checked against
+finding on the Jackson 3 jar.
+> **Update (2026-12-24):** CVE-2026-54515 is fixed in jackson-databind 2.21.5 and 3.1.4.
+> This classpath is already past both, so the suppression was removed.
+The log4j and swagger-ui suppressions were re-checked against
 the new versions; their reasons (wrong artifact, and docs served only on the dev profile)
 still hold. A full NVD scan still needs the `NVD_API_KEY` secret and is the nightly job's
 responsibility.
