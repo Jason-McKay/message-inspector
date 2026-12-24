@@ -56,7 +56,8 @@ local secret store; plain `docker compose up -d` in that folder refuses to start
 and `ARTEMIS_PASSWORD` into the shell before `spring-boot:run` (README, *Dev loop*, step 2).
 `ARTEMIS_PASSWORD` has no default anywhere (`ArtemisCredentialsConfigTest` pins it): unset, the
 app fails at startup on the placeholder; `jolokia.password` follows it unless `JOLOKIA_PASSWORD`
-is set. Surefire supplies a test-only value, so `./mvnw test` needs neither. Unset
+is set. Surefire and Failsafe supply a test-only value, so `./mvnw test` and
+`./mvnw verify` need neither. Unset
 `REDIS_PASSWORD` means no AUTH, which is right only for the self-contained compose stack below.
 
 For a **one-command run of the whole backend** (Phase 7), this repo's `compose.yaml` is now
@@ -79,7 +80,8 @@ host/port is now property-driven (`spring.data.redis.*`); it was hardcoded to
 `localhost:6379` in `RedisConfig` until Phase 7, which had also made
 `RedisQueueRepositoryIntegrationTest` silently depend on a live localhost Redis.
 
-CI/CD (Phase 7): `.github/workflows/ci.yml` runs `./mvnw test` on push/PR;
+CI/CD (Phase 7): `.github/workflows/ci.yml` runs `./mvnw verify` on push/PR
+(unit tests plus `MessageServiceIT` and `McpServerIT`);
 `.github/workflows/security.yml` runs the OWASP gate weekly + on demand (needs the
 `NVD_API_KEY` repo secret).
 
