@@ -9,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -19,9 +20,11 @@ jobs:
           java-version: "21"
           cache: maven
 
-      # ubuntu-latest ships Docker, so the Testcontainers-backed tests
-      # (RedisQueueRepositoryTest / RedisQueueRepositoryIntegrationTest) run without any
-      # extra service container. This is unit + light-integration only; ./mvnw test does
-      # not run MessageServiceIT (that is failsafe/verify and needs a broker) by design.
-      - name: Build and test
-        run: ./mvnw -B test
+      # ubuntu-latest ships Docker, so Testcontainers can start Redis for the unit
+      # suite and Artemis for MessageServiceIT / McpServerIT. ./mvnw verify runs
+      # surefire and failsafe; the ITs are self-contained and do not need the shared
+      # infrastructure stack. The Docker API pin in pom.xml (api.version=1.44) is
+      # required on Docker Engine 29+, which GitHub-hosted runners now ship.
+      # OWASP is not part of verify: that gate stays on the weekly security workflow.
+      - name: Build and verify
+        run: ./mvnw -B verify

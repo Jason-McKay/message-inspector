@@ -206,6 +206,13 @@
                 <configuration>
                     <!-- Same Docker API pin as surefire, and for the same reason. -->
                     <argLine>-Djdk.attach.allowAttachSelf -XX:+EnableDynamicAgentLoading -Dapi.version=1.44</argLine>
+                    <!-- Same test-only ARTEMIS_PASSWORD as surefire. The *ITs override
+                         spring.artemis.password from their Testcontainers broker, but
+                         application.properties still resolves ${ARTEMIS_PASSWORD} at
+                         startup, so a clean CI runner needs a value here. -->
+                    <systemPropertyVariables>
+                        <ARTEMIS_PASSWORD>test-only-not-a-broker-password</ARTEMIS_PASSWORD>
+                    </systemPropertyVariables>
                 </configuration>
                 <executions>
                     <execution>
@@ -219,7 +226,11 @@
 
             <!-- OWASP Dependency Check. Needs an NVD API key; supplied as nvd.api.key
                  from the active 'nvd' profile in ~/.m2/settings.xml. Without it the NVD
-                 feed download is rate-limited to the point of being unusable. -->
+                 feed download is rate-limited to the point of being unusable.
+                 Not bound to the default lifecycle: the check goal's default phase is
+                 verify, which would make ./mvnw verify (and CI) run the NVD scan.
+                 The scan stays an explicit ./mvnw dependency-check:check, weekly in
+                 security.yml (ADR 0007). -->
             <plugin>
                 <groupId>org.owasp</groupId>
                 <artifactId>dependency-check-maven</artifactId>
@@ -233,11 +244,6 @@
                          security CI job enforces. -->
                     <failBuildOnCVSS>7</failBuildOnCVSS>
                 </configuration>
-                <executions>
-                    <execution>
-                        <goals><goal>check</goal></goals>
-                    </execution>
-                </executions>
             </plugin>
 
             <!-- Versions plugin. Version comes from versions-maven-plugin.version above. -->

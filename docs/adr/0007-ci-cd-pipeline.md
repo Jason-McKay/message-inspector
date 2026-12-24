@@ -30,6 +30,8 @@ coverage and the wrong default makes the pipeline either slow or dishonest:
   **not** the shared `infrastructure/` stack, and `ubuntu-latest` ships Docker, so no
   `services:` block is required. `MessageServiceIT` (failsafe/`verify`) is deliberately
   **not** in CI: it is the heavier broker-backed path, kept as a local and future step.
+  > **Update (2026-12-24): CI now runs `./mvnw verify`.** See the update under
+  > Alternatives considered.
 - **Security (`security.yml`): the OWASP gate runs nightly (cron) + `workflow_dispatch`,
   not per push.** The gate is already real (`failBuildOnCVSS=7`, see
   [0006](0006-dependency-maintenance-workflow.md)); running it on every push would tax every
@@ -64,6 +66,10 @@ properties. This is the same principle Phase 4 applied to `ArtemisConfig` (which
   and no unit test opens a JMS connection, so a green pipeline says nothing about whether the
   client can talk to the broker. Client/broker version jumps still need the manual pass
   recorded in `CLAUDE.md` — consistent with [0006](0006-dependency-maintenance-workflow.md).
+  > **Update (2026-12-24):** `MessageServiceIT` and `McpServerIT` now run in CI via
+  > `./mvnw verify`. A green pipeline therefore opens a JMS connection against the same
+  > Artemis 2.31.2 image as the ITs. The documented manual pass is still the check for
+  > client/broker pairings those tests do not cover.
 - **The security job depends on an out-of-band secret.** Without `NVD_API_KEY` set on the
   repo, the scan is NVD-rate-limited to the point of being unusable. This is documented in
   the README and the roadmap; the secret was added 2026-07-24.
@@ -89,6 +95,11 @@ concrete without taking on the operational surface of a registry.
 - **Run `./mvnw verify` in CI.** Rejected for now: `MessageServiceIT` needs a broker
   container, making every push slower for a path better exercised by the documented manual
   broker pass. A natural future addition as a separate, non-blocking job.
+  > **Update (2026-12-24): CI now runs `./mvnw verify`.** `MessageServiceIT` and
+  > `McpServerIT` are self-contained Testcontainers tests, `ubuntu-latest` ships Docker,
+  > and a green pipeline that never opened a JMS connection was the remaining honesty
+  > gap. Failsafe carries the same test-only `ARTEMIS_PASSWORD` and Docker API pin as
+  > surefire so a clean runner can boot the ITs. The OWASP gate stays weekly.
 - **Run OWASP on every push.** Rejected: it would add scan time to every build and couple
   push feedback to NVD availability, for a gate whose inputs change daily, not per commit.
 - **Publish a container image to GHCR on merge.** Deferred, not rejected — it needs registry

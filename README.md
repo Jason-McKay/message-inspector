@@ -11,6 +11,14 @@ queue. This repository is the **Spring Boot 4.1 / Java 21** API; the Angular UI 
 > The UI, with screenshots, is documented in the
 > [frontend repo](https://github.com/Jason-McKay/message-inspector-ui).
 
+## Messaging suite
+
+- [`notification-platform`](https://github.com/Jason-McKay/notification-platform) — Event-driven notification backend (Spring Boot, Kafka, Redis, MySQL, Prometheus/Grafana)
+- [`notification-dashboard-ui`](https://github.com/Jason-McKay/notification-dashboard-ui) — Angular dashboard for monitoring and replaying notifications
+- [`message-inspector`](https://github.com/Jason-McKay/message-inspector) — Kafka/Redis message inspection service with an MCP server *(this repo)*
+- [`message-inspector-ui`](https://github.com/Jason-McKay/message-inspector-ui) — Angular UI for browsing, filtering, and replaying messages
+- [`messaging-triage-assistant`](https://github.com/Jason-McKay/messaging-triage-assistant) — Read-only Spring AI + Ollama + MCP assistant that explains failed messages across both backends
+
 ## Architecture
 
 The app needs two different things from the broker, and gets them over two different
@@ -218,8 +226,9 @@ drives the tools through a real MCP client over HTTP, with real JWTs for both ro
 the unit suite** — a green `test` run says nothing about broker compatibility, so
 client/broker version changes are verified with a documented manual pass (see `CLAUDE.md`).
 
-**CI:** `./mvnw test` runs on every push/PR via
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml); the OWASP gate runs weekly and
+**CI:** `./mvnw verify` runs on every push/PR via
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml), including `MessageServiceIT` and
+`McpServerIT` against a Testcontainers Artemis broker; the OWASP gate runs weekly and
 on demand via [`.github/workflows/security.yml`](.github/workflows/security.yml)
 ([ADR 0007](docs/adr/0007-ci-cd-pipeline.md)).
 

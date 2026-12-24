@@ -12,6 +12,8 @@ text below says "this file", it means `CLAUDE.md` as it stood when the passage w
   do not match `*IT`. That is deliberate: `mvn test` stays fast and unit-only. **Use
   `./mvnw verify`** to run them via failsafe. (Passing an explicit `-Dtest=...` filter to surefire also drags
   it in, which is not what you want — it will run without failsafe's setup.)
+  CI runs `./mvnw verify` on every push/PR, so those ITs execute on GitHub-hosted
+  `ubuntu-latest` runners (Docker is present; the ITs start their own Artemis).
 - `MessageServiceIT` is **self-contained**: it starts its own Artemis container
   (`apache/activemq-artemis:2.31.2`, matching the dev stack), seeds its own message, and
   drains both queues before each test. It needs Docker but not the shared infra, and it
